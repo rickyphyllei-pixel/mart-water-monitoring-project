@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Smart Water Monitoring System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="login">
+        <div class="card">
+            <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40">
+                    <path d="M20 3C14 12 9 17 9 23a11 11 0 0022 0c0-6-5-11-11-20z" fill="#1fb5ac" />
+                    <rect x="4" y="32" width="32" height="4" rx="2" fill="#5fe0b0" />
+                </svg><span>Smart Water<br>Monitoring System</span></div>
+            <input id="u" placeholder="Username" value="admin"><input id="p" type="password" placeholder="Password"
+                value="demo123">
+            <label class="mu"><input type="checkbox" id="sh" style="width:auto"
+                    onchange="p.type=this.checked?'text':'password'"> Show password</label><br>
+            <label class="mu"><input type="checkbox" checked style="width:auto"> Remember me</label>
+            <div id="err" class="bad mu"></div><button class="act" onclick="login()">Log in</button>
+            <div class="mu">Demo account: admin / demo123</div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40">
+                <path d="M20 3C14 12 9 17 9 23a11 11 0 0022 0c0-6-5-11-11-20z" fill="#1fb5ac" />
+            </svg><span>Smart Water<br>Monitoring</span></div>
+        <button class="on" data-s="dash">Dashboard</button><button data-s="tanks">Tanks</button><button
+            data-s="pipes">Pipelines</button><button data-s="net">Network</button><button data-s="sim">Leak
+            simulator</button><button data-s="alerts">Alerts</button><button data-s="reports">Reports</button>
+    </nav>
+    <main>
+        <section id="dash" class="sec on">
+            <h1>Smart Water Monitoring System</h1>
+            <div class="grid" id="stats"></div>
+            <div class="two">
+                <div class="card">
+                    <h2>Daily water loss (L)</h2><svg id="daily" viewBox="0 0 300 110" width="100%"></svg>
+                </div>
+                <div class="card">
+                    <h2>Weekly water loss (L)</h2><svg id="weekly" viewBox="0 0 300 110" width="100%"></svg>
+                </div>
+            </div>
+            <div class="two">
+                <div class="card">
+                    <h2>Tank water levels</h2>
+                    <div id="lv"></div>
+                </div>
+                <div class="card">
+                    <h2>Pipeline pressure and flow</h2>
+                    <div id="pf"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+                <h2>Recent leakage activities</h2>
+                <div id="act"></div>
+            </div>
+            <div class="two">
+                <div class="card">
+                    <h2>Asset status</h2>
+                    <div class="wrap">
+                        <table id="ov"></table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Recent alerts</h2>
+                    <div id="recent" class="mu">No alerts yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tanks" class="sec">
+            <h1>Water tanks</h1>
+            <div class="grid" id="tankGrid"></div>
+            <div class="card" id="tankDetail">Select a tank for details.</div>
+        </section>
+        <section id="pipes" class="sec">
+            <h1>Pipelines</h1>
+            <div class="card wrap">
+                <table id="pipeTbl"></table>
+            </div>
+            <div class="card" id="pipeDetail" style="margin-top:12px">Select a pipeline row for details.</div>
+        </section>
+        <section id="net" class="sec">
+            <h1>Distribution network</h1>
+            <div class="card wrap"><svg id="netsvg" viewBox="0 0 760 380" width="100%" style="min-width:560px"></svg>
+            </div>
+            <div class="card" id="netDetail" style="margin-top:12px">Select a tank or pipe in the diagram.</div>
+        </section>
+        <section id="sim" class="sec">
+            <h1>Leak simulator</h1>
+            <div class="card">
+                <h2>Category</h2><select id="cat" onchange="fillAssets()">
+                    <option value="tank">Tank leakage</option>
+                    <option value="pipe">Pipeline leakage</option>
+                </select>
+                <select id="asset"></select><br><br>
+                <button class="act gray" onclick="rate(3.5)">Minor 3.5</button><button class="act gray"
+                    onclick="rate(9.5)">Moderate 9.5</button><button class="act gray" onclick="rate(20)">Major
+                    20</button><br><br>
+                <label>Loss rate: <b id="rv">9.5</b> L/min <input id="rs" type="range" min="1" max="40" step="0.5"
+                        value="9.5" oninput="rv.textContent=this.value" style="width:220px"></label><br>
+                <button class="act red" onclick="startLeak()">Start leak</button><button class="act"
+                    onclick="stopLeak()">Stop leak</button><button class="act gray" onclick="resetSim()">Reset
+                    simulation</button><button class="act" onclick="demo()">Run demo mode</button>
+                <div class="mu">Demo mode runs three sample leaks in turn (pipe, tank, pipe).</div>
+            </div>
+        </section>
+        <section id="alerts" class="sec">
+            <h1>Alerts</h1><select id="flt" onchange="renderAlerts()">
+                <option value="all">All alerts</option>
+                <option value="active">Active</option>
+                <option value="ack">Acknowledged</option>
+                <option value="resolved">Resolved</option>
+                <option value="Tank">Tank leakage</option>
+                <option value="Pipeline">Pipeline leakage</option>
+            </select>
+            <div class="card wrap" style="margin-top:12px">
+                <table id="alTbl"></table>
+            </div>
+        </section>
+        <section id="reports" class="sec">
+            <h1>Water usage reports</h1>
+            <div class="grid" id="rptTiles"></div>
+            <div class="card">
+                <h2>Water in vs water used (L), Monday to Sunday</h2><svg id="rptChart" viewBox="0 0 420 160"
+                    width="100%"></svg>
+            </div>
+            <div class="card wrap" style="margin-top:12px">
+                <h2>Weekly record</h2><button class="act" onclick="dlWeek()">Download weekly CSV</button>
+                <table id="rptWeek"></table>
+            </div>
+            <div class="card wrap" style="margin-top:12px">
+                <h2>Today by hour</h2><button class="act" onclick="dlDay()">Download daily CSV</button>
+                <table id="rptDay"></table>
+            </div>
+        </section>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
